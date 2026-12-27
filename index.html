@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zay Pharmacy - ဆေးဆိုင်စီမံခန့်ခွဲမှုစနစ်</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div>
+        <h1 class="brand-title">Zay Pharmacy</h1>
+        <p class="brand-info">သနပ်ပင်လမ်း၊ နန်းတော်ရာရပ်ကွက်၊ ပဲခူးမြို့ | ဖုန်း - 095380215</p>
+      </div>
+      <div class="header-actions">
+        <button id="openModalBtn" class="btn btn-white">+ ဆေးအသစ်ထည့်ရန်</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- အမြတ်အရှုံး အနှစ်ချုပ် ဒက်ရှ်ဘုတ် -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span class="summary-label">စုစုပေါင်းဆေးအမျိုးအစား / လက်ကျန်</span>
+        <strong id="totalItems" class="summary-value">0 / 0</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">စုစုပေါင်းရင်းနှီးငွေ (Cost)</span>
+        <strong id="totalCost" class="summary-value">0 ကျပ်</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">မျှော်မှန်းရောင်းရငွေ (Revenue)</span>
+        <strong id="totalRevenue" class="summary-value">0 ကျပ်</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">အသားတင်အမြတ်/အရှုံး (Net P&amp;L)</span>
+        <strong id="netProfit" class="summary-value">0 ကျပ်</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">ရောင်းချပြီး အမြတ်/အရှုံး</span>
+        <strong id="realizedProfit" class="summary-value">0 ကျပ်</strong>
+      </div>
+    </section>
+
+    <!-- Tab ခလုတ်များ -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="inventory">ဆေးစာရင်းနှင့် လက်ကျန်</button>
+      <button class="tab-btn" data-tab="sales">အရောင်းမှတ်တမ်းနှင့် P&amp;L</button>
+    </div>
+
+    <!-- ဆေးစာရင်း အပိုင်း -->
+    <section id="inventorySection" class="tab-panel active">
+      <div class="toolbar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Barcode ၃ လုံး (ဥပမာ - 001 သို့မဟုတ် 1) / ဆေးအမည်..." autofocus />
+        <select id="categoryFilter" class="select-input">
+          <option value="all">အမျိုးအစားအားလုံး</option>
+          <option value="နှလုံးဆေး">နှလုံးဆေး</option>
+          <option value="အကိုက်အခဲပျောက်ဆေး">အကိုက်အခဲပျောက်ဆေး</option>
+          <option value="ပဋိဇီဝဆေး">ပဋိဇီဝဆေး</option>
+          <option value="ဗီတာမင်">ဗီတာမင်</option>
+          <option value="ချောင်းဆိုးပျောက်ဆေး">ချောင်းဆိုးပျောက်ဆေး</option>
+          <option value="အစာအိမ်ဆေး">အစာအိမ်ဆေး</option>
+          <option value="အခြား">အခြား</option>
+        </select>
+      </div>
+
+      <div id="medicineGrid" class="medicine-grid"></div>
+    </section>
+
+    <!-- အရောင်းမှတ်တမ်း အပိုင်း -->
+    <section id="salesSection" class="tab-panel">
+      <div class="sales-header">
+        <h2>အရောင်းမှတ်တမ်း (Sales &amp; P&amp;L Log)</h2>
+        <div class="sales-actions">
+          <button id="printSummaryBtn" class="btn btn-green">အနှစ်ချုပ်ဘောင်ချာထုတ်ရန်</button>
+          <button id="clearLogBtn" class="btn btn-danger">မှတ်တမ်းဖျက်ရန်</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>စဉ်</th>
+              <th>အချိန်</th>
+              <th>ဆေးအမည် / Barcode</th>
+              <th>ဝယ်ဈေး (ကျပ်)</th>
+              <th>ရောင်းဈေး (ကျပ်)</th>
+              <th>အမြတ်/အရှုံး (ကျပ်)</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="salesLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ဆေးအသစ်ထည့်ရန် / ပြင်ဆင်ရန် Modal -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">ဆေးအသစ်ထည့်ရန်</h3>
+        <button id="closeModalBtn" class="close-btn">&times;</button>
+      </div>
+      <form id="addMedicineForm">
+        <input type="hidden" id="editMedId" value="" />
+        <div class="form-group">
+          <label for="medName">ဆေးအမည်</label>
+          <input type="text" id="medName" required placeholder="ဥပမာ - Carvid 6.25mg" />
+        </div>
+        <div class="form-group">
+          <label for="medBarcode">Barcode ၃ လုံး (အလွတ်ထားလျှင် 001, 002, 003... အလိုအလျောက်ထုတ်ပေးမည်)</label>
+          <input type="text" id="medBarcode" maxlength="3" pattern="\d{1,3}" placeholder="ဥပမာ - 001" />
+        </div>
+        <div class="form-group">
+          <label for="medCategory">အမျိုးအစား</label>
+          <select id="medCategory" required>
+            <option value="နှလုံးဆေး">နှလုံးဆေး</option>
+            <option value="အကိုက်အခဲပျောက်ဆေး">အကိုက်အခဲပျောက်ဆေး</option>
+            <option value="ပဋိဇီဝဆေး">ပဋိဇီဝဆေး</option>
+            <option value="ဗီတာမင်">ဗီတာမင်</option>
+            <option value="ချောင်းဆိုးပျောက်ဆေး">ချောင်းဆိုးပျောက်ဆေး</option>
+            <option value="အစာအိမ်ဆေး">အစာအိမ်ဆေး</option>
+            <option value="အခြား">အခြား</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medStock">လက်ကျန်အရေအတွက်</label>
+            <input type="number" id="medStock" min="0" value="10" required />
+          </div>
+          <div class="form-group">
+            <label for="medUnit">ယူနစ် (ကတ်/ဗူး/လုံး)</label>
+            <input type="text" id="medUnit" value="ကတ်" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medCost">ဝယ်ဈေး (ကျပ်)</label>
+            <input type="number" id="medCost" min="0" value="0" required />
+          </div>
+          <div class="form-group">
+            <label for="medPrice">ရောင်းဈေး (ကျပ်)</label>
+            <input type="number" id="medPrice" min="0" value="0" required />
+          </div>
+        </div>
+        <p id="liveProfitPreview" class="profit-preview">တစ်ယူနစ် အမြတ်/အရှုံး: 0 ကျပ်</p>
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-outline">ပယ်ဖျက်မည်</button>
+          <button type="submit" class="btn btn-green">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ဘောင်ချာထုတ်ရန် ဧရိယာ -->
+  <div id="printArea" class="print-area"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
